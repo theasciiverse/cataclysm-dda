@@ -1,5 +1,8 @@
 #pragma GCC diagnostic ignored "-Wunused-macros"
-#if !defined(TILES) && defined(_WIN32)
+// Asciiverse: upstream's Windows curses build draws in a window of its own
+// (GDI); the Windows terminal build uses ncurses, so this file is built only
+// under CATA_WINCURSE, which is never defined.
+#if !defined(TILES) && defined(_WIN32) && defined(CATA_WINCURSE)
 #ifndef CMAKE
 #define _UNICODE 1
 #endif

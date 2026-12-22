@@ -11,7 +11,9 @@
 #define NCURSES_WIDECHAR 1
 #endif
 
-#ifdef _WIN32
+// Asciiverse: the key codes below are wincurse's; with ncurses on Windows
+// (CATA_WINCURSE never defined) the ncurses branch applies.
+#if defined(_WIN32) && defined(CATA_WINCURSE)
 #define NCURSES_MOUSE_VERSION
 #include <curses.h>
 #define set_escdelay(X)

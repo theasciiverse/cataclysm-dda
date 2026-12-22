@@ -42,6 +42,17 @@ then rebase our commits onto it and update `VERSION=` in
   and now also options, keymap and logs, in its `config/` folder (upstream
   put those in `$XDG_CONFIG_HOME/cataclysm-dda`). macOS follows the same
   setting instead of `~/Library/Application Support/Cataclysm`.
+- Windows, in the console (since v0.I-1-av.4, x64 and ARM64): upstream's
+  non-tiles Windows build draws in a window of its own
+  (`src/wincurse.cpp`, GDI). That file is built only under
+  `CATA_WINCURSE` now, which is never defined, and so is ImTui's Windows
+  block in `src/third-party/imtui/imtui-impl-ncurses.cpp` (key codes for
+  wincurse), so Windows takes the ncurses path as Linux does, against
+  MSYS2's ncurses, which draws in the console. `src/filesystem.cpp`: a
+  Windows-only loop over a path took its parts by non-const reference,
+  which libc++ (the ARM64 build's clang) refuses; `const` now. Saves,
+  options and memorials go where upstream puts them on Windows,
+  `%LOCALAPPDATA%\cataclysm-dda`. Nothing changes on Linux or macOS.
 
 ## Packaging (new files)
 
@@ -69,11 +80,24 @@ then rebase our commits onto it and update `VERSION=` in
   changed; otherwise the game would warn about "stale game data" after an
   update. The script follows symlinks to itself, so it also works through
   av's link in `~/.local/bin` (added in v0.I-1-av.2).
+- `asciiverse/launcher.c`: the Windows start program, `cataclysm-dda.exe`:
+  what the start script does (`--basepath` beside it, the data cache
+  dropped when the game is a different build, stamped with the game
+  program's size and time), with `TERM` cleared so ncurses draws through
+  the console. `asciiverse/build.sh` builds the Windows game in MSYS2
+  (UCRT64 with g++, CLANGARM64 with clang++) with the same settings, the
+  target named `cataclysm.exe` (upstream prefixes it with the build
+  options), `DYNAMIC_LINKING=1` and without upstream's
+  `-subsystem,windows`, which would detach the game from the console;
+  `asciiverse/stage.sh` copies the MSYS2 DLLs the game needs (ncurses,
+  zlib, winpthreads) beside it.
 - `asciiverse/nfpm.yaml`: .deb, .rpm, .apk and Arch packages; no desktop
   file. Package versions write 0.I-1 as 0.I.1 (rpm and Arch versions
   cannot hold a dash).
 - `asciiverse/record-preview.py`: records the catalog preview.
-- `.github/workflows/release.yml`: builds all of it on a tag. Upstream's
+- `.github/workflows/release.yml`: builds all of it on a tag; both macOS
+  architectures on the Intel runner (the arm64 ones were often not
+  available), Windows on `windows-2025` and `windows-11-arm`. Upstream's
   own workflows (CleverRaven's CI, release and housekeeping jobs, 35
   files) are removed: they are for CleverRaven's repository and would run
   here on every push.
@@ -82,7 +106,3 @@ then rebase our commits onto it and update `VERSION=` in
 
 - Tiles, sound and the SDL frontend; the Android, Emscripten, MSVC and
   CMake builds (left in the tree, unused).
-- Windows: upstream's Windows releases are the SDL tiles build, and its
-  non-tiles Windows code (`src/wincurse.cpp`) draws in a window of its
-  own, not in the console. A Windows console build would need the ImTui
-  ncurses backend built against PDCurses or a Windows ncurses; not tried.
