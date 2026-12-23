@@ -139,6 +139,10 @@ static const skill_id skill_smg( "smg" );
 
 static item_blacklist_t item_blacklist;
 
+#if defined(_WIN32) && defined(__clang__)
+// Asciiverse: see item_factory.h; constructed here, before item_controller
+std::map<item_action_id, use_function> Item_factory::iuse_function_list;
+#endif
 std::unique_ptr<Item_factory> item_controller = std::make_unique<Item_factory>();
 std::set<std::string> Item_factory::repair_actions = {};
 

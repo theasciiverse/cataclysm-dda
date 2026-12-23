@@ -243,7 +243,14 @@ class Item_factory
          */
         const itype *find_template( const itype_id &id ) const;
 
+#if defined(_WIN32) && defined(__clang__)
+        // Asciiverse: defined in item_factory.cpp before item_controller,
+        // which fills it while it is constructed; clang on Windows runs
+        // inline variables' initializers after that file's own
+        static std::map<item_action_id, use_function> iuse_function_list;
+#else
         static inline std::map<item_action_id, use_function> iuse_function_list;
+#endif
         static std::set<std::string> repair_actions;
 
         static use_function usage_from_string( const std::string &type );

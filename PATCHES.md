@@ -53,6 +53,17 @@ then rebase our commits onto it and update `VERSION=` in
   which libc++ (the ARM64 build's clang) refuses; `const` now. Saves,
   options and memorials go where upstream puts them on Windows,
   `%LOCALAPPDATA%\cataclysm-dda`. Nothing changes on Linux or macOS.
+- Windows ARM64, start-up crash (since v0.I-1-av.5): the v0.I-1-av.4
+  ARM64 build stopped with an access violation before `main`, even for
+  `--version`. `item_controller` (`src/item_factory.cpp`) constructs an
+  `Item_factory` whose `init()` fills `Item_factory::iuse_function_list`,
+  a `static inline` std::map; clang on Windows runs inline variables'
+  initializers after the file's own, so the map was filled before it was
+  constructed (libc++'s tree then reads a null begin node; libstdc++, in
+  the x64 build, happens to cope). Under `_WIN32` with clang only, the map
+  is an ordinary static member defined in `item_factory.cpp` just before
+  `item_controller`, so it is constructed first. Checked on windows-11-arm:
+  `--version` and the game start.
 
 ## Packaging (new files)
 
@@ -106,3 +117,9 @@ then rebase our commits onto it and update `VERSION=` in
 
 - Tiles, sound and the SDL frontend; the Android, Emscripten, MSVC and
   CMake builds (left in the tree, unused).
+
+- macOS archives in v0.I-1-av.5 are carried over unchanged from
+  v0.I-1-av.4: this release changes only code compiled with clang on
+  Windows, and GitHub's Mac runners were oversubscribed. The `macos` job is
+  off (`if: ${{ false }}`) and `macos-carry` downloads them; remove the
+  `if` to build them again.
